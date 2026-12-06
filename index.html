@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Oilaviy Shajara</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div id="loader" class="loader">Yuklanmoqda...</div>
+  <div id="toast" class="toast"></div>
+
+  <!-- Login Screen -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-emblem">🌳</div>
+      <h1>Oilaviy Shajara</h1>
+      <div class="login-sub">Avlodlar rishtasini raqamli boshqarish tizimi</div>
+
+      <label class="field-label" for="l-user">Login</label>
+      <input type="text" id="l-user" placeholder="Loginni kiriting" autocomplete="username">
+
+      <label class="field-label" for="l-pass">Parol</label>
+      <div class="pass-wrap">
+        <input type="password" id="l-pass" placeholder="Parolni kiriting" autocomplete="current-password">
+        <button type="button" id="pass-toggle-btn" class="pass-toggle" title="Parolni ko'rish">👁️</button>
+      </div>
+
+      <button type="button" id="login-btn" class="btn-primary" style="width:100%; padding:11px;">Kirish</button>
+      <p id="l-err" class="login-err"></p>
+
+      <details id="demo-box" class="demo-box">
+        <summary>Test akkauntlar bilan tezkor kirish ▾</summary>
+        <div id="demo-roles" class="demo-roles"></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="app-screen">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-title">🌳 Oilaviy Shajara</div>
+        <span id="role-text" class="pill-badge role-pill"></span>
+        <span id="storage-badge" class="pill-badge mode-pill">Lokal test</span>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="🔍 Ism bo'yicha qidirish...">
+        <div id="search-results" class="search-results"></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="pdf-export-btn" class="btn-ghost" title="Joriy shajara listini PDF shaklida yuklab olish">📄 PDF yuklash</button>
+        <button type="button" id="settings-btn" class="btn-ghost" style="display:none;">⚙️ Foydalanuvchilar</button>
+        <button type="button" id="logout-btn" class="btn-danger">Chiqish</button>
+      </div>
+    </header>
+
+    <nav class="tabs-bar" id="tabs-bar"></nav>
+
+    <main class="viewport" id="viewport">
+      <div id="canvas">
+        <svg id="lines-svg"></svg>
+        <div id="nodes-layer"></div>
+      </div>
+
+      <div id="empty-state" class="empty-state" style="display:none;">
+        <h3>Bu listda hali hech kim yo'q</h3>
+        <p></p>
+        <button type="button" id="first-add-btn" class="btn-success" style="padding:11px 20px; font-size:14px;">+ Birinchi a'zoni qo'shish</button>
+      </div>
+
+      <div class="zoom-controls">
+        <button type="button" id="zoom-out-btn" title="Uzoqlashtirish">−</button>
+        <span id="zoom-level" class="zoom-level">100%</span>
+        <button type="button" id="zoom-in-btn" title="Yaqinlashtirish">+</button>
+        <button type="button" id="zoom-reset-btn" class="zoom-reset-btn" title="Daraxtga moslash">Markaz</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- 4-Direction Quick Choice Modal -->
+  <div id="choice-modal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3>Kimni qo'shmoqchisiz?</h3>
+          <div id="choice-subtitle" style="font-size:12px; color:var(--ink-muted); margin-top:3px;"></div>
+        </div>
+        <button type="button" class="modal-close" data-close-modal>✕</button>
+      </div>
+
+      <div id="choice-grid" class="choice-grid"></div>
+
+      <div id="existing-spouse-box" class="link-box" style="display:none;">
+        <label class="field-label">Mavjud a'zo bilan er-xotin qilib bog'lash:</label>
+        <select id="existing-spouse-select"></select>
+        <button type="button" id="link-spouse-btn" class="btn-primary" style="width:100%;">Er-xotin qilib bog'lash</button>
+      </div>
+
+      <div id="existing-sibling-box" class="link-box" style="display:none;">
+        <label class="field-label">Mavjud a'zoni aka-uka / opa-singil qilib bog'lash:</label>
+        <select id="existing-sibling-select"></select>
+        <button type="button" id="link-sibling-btn" class="btn-success" style="width:100%;">Tug'ishgan qilib bog'lash</button>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-soft" style="width:100%;" data-close-modal>Bekor qilish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Member Add / Edit / Read-Only Profile Modal -->
+  <div id="member-modal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="m-title">A'zo ma'lumotlari</h3>
+        <button type="button" class="modal-close" data-close-modal>✕</button>
+      </div>
+
+      <div id="m-profile-view" class="profile-view" style="display:none;"></div>
+
+      <div id="m-edit-form">
+        <input type="hidden" id="m-id">
+        <input type="hidden" id="m-jins" value="erkak">
+
+        <label class="field-label" for="m-ism">Ism va familiya * (majburiy)</label>
+        <input type="text" id="m-ism" placeholder="Masalan: Sardor Karimov">
+
+        <label class="field-label">Jinsi</label>
+        <div class="gender-toggle">
+          <button type="button" class="gender-opt active" data-gender="erkak">👨 Erkak</button>
+          <button type="button" class="gender-opt" data-gender="ayol">👩 Ayol</button>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label class="field-label" for="m-tugilgan">Tug'ilgan vaqti</label>
+            <input type="text" id="m-tugilgan" placeholder="10.02.1991 yoki 10021991">
+          </div>
+          <div>
+            <label class="field-label" for="m-vafot">Vafot etgan vaqti</label>
+            <input type="text" id="m-vafot" placeholder="10.02.2020 yoki 2020">
+          </div>
+        </div>
+        <span class="hint">Nuqtasiz kiritsangiz ham (masalan: 10021991, 021991, 1991) avtomatik formatlanadi.</span>
+        <div id="m-age-preview" class="age-preview"></div>
+
+        <label class="field-label">A'zo rasmi (ixtiyoriy, faqat fayldan, maks. 50 KB)</label>
+        <input type="hidden" id="m-rasm">
+        <div class="photo-upload-box">
+          <div id="m-rasm-thumb" class="photo-thumb"></div>
+          <div class="photo-upload-actions">
+            <div class="photo-btn-row">
+              <button type="button" id="m-rasm-btn" class="btn-soft">📷 Rasm tanlash</button>
+              <button type="button" id="m-rasm-clear" class="btn-danger-soft" style="display:none;">🗑️ Rasmni o'chirish</button>
+            </div>
+            <div id="m-rasm-info" class="photo-meta">Kompyuter yoki telefondan rasm tanlang (avtomatik ≤ 50 KB siqiladi).</div>
+          </div>
+          <input type="file" id="m-rasm-file" accept="image/*" style="display:none;">
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label class="field-label" for="m-ota">Otasi</label>
+            <select id="m-ota"></select>
+          </div>
+          <div>
+            <label class="field-label" for="m-ona">Onasi</label>
+            <select id="m-ona"></select>
+          </div>
+        </div>
+        <span class="hint">Ikkala ota-ona tanlansa, tizim ularni avtomatik er-xotin sifatida bog'laydi.</span>
+
+        <label class="field-label" for="m-izoh">Izoh (ixtiyoriy)</label>
+        <textarea id="m-izoh" rows="2" placeholder="Qo'shimcha ma'lumot..."></textarea>
+      </div>
+
+      <div class="modal-footer" id="m-admin-btns">
+        <button type="button" id="m-save-btn" class="btn-success">Saqlash</button>
+        <button type="button" id="m-del-btn" class="btn-danger-soft">O'chirish</button>
+        <button type="button" class="btn-soft" data-close-modal>Bekor</button>
+      </div>
+
+      <div class="modal-footer" id="m-user-btns" style="display:none;">
+        <button type="button" class="btn-soft" style="width:100%;" data-close-modal>Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete List Confirmation Modal -->
+  <div id="del-list-modal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="color:var(--danger-600);">Listni o'chirishni tasdiqlash</h3>
+        <button type="button" class="modal-close" data-close-modal>✕</button>
+      </div>
+      <p style="font-size:13.5px; line-height:1.5; margin-top:0;">
+        <strong id="del-list-name"></strong> va undagi barcha ma'lumotlar butunlay o'chiriladi.
+        Tasdiqlash uchun <strong>Admin parolini</strong> kiriting:
+      </p>
+      <input type="hidden" id="del-list-id">
+      <input type="password" id="del-list-pass" placeholder="Admin paroli">
+      <div class="modal-footer">
+        <button type="button" id="del-list-confirm-btn" class="btn-danger">O'chirish</button>
+        <button type="button" class="btn-soft" data-close-modal>Bekor qilish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Management Modal -->
+  <div id="settings-modal" class="modal-bg">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3 id="settings-title">Foydalanuvchilar</h3>
+        <button type="button" class="modal-close" data-close-modal>✕</button>
+      </div>
+
+      <div class="new-user-bar">
+        <div class="section-title" style="margin-bottom:8px;">+ Yangi foydalanuvchi</div>
+        <div class="new-user-grid">
+          <input type="text" id="new-u-login" placeholder="Login">
+          <input type="text" id="new-u-pass" placeholder="Parol">
+          <div id="new-u-role-wrap">
+            <select id="new-u-role">
+              <option value="user_admin">user_admin</option>
+              <option value="user">user</option>
+            </select>
+          </div>
+          <div id="new-u-locked-role" class="locked-pill" style="display:none;">user</div>
+          <button type="button" id="create-user-btn" class="btn-primary">+ Qo'shish</button>
+        </div>
+        <div id="new-u-list-wrap" class="new-user-lists-row">
+          <span class="field-label" style="margin:0; white-space:nowrap;">Biriktirilgan listlar:</span>
+          <div id="new-u-lists-checks" class="list-checks-inline"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Login</th>
+              <th>Parol</th>
+              <th>Rol</th>
+              <th>Biriktirilgan listlar</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="admin-backup-box" class="backup-box" style="display:none;">
+        <button type="button" id="export-btn" class="btn-soft">⬇️ JSON zaxira</button>
+        <button type="button" id="import-btn" class="btn-soft">⬆️ Zaxirani tiklash</button>
+        <button type="button" id="reset-db-btn" class="btn-danger-soft">🔄 Test bazani tiklash</button>
+        <input type="file" id="import-file" accept=".json,application/json" style="display:none;">
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="save-users-btn" class="btn-success">Barchasini saqlash</button>
+        <button type="button" class="btn-soft" data-close-modal>Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="photo-lightbox-modal" class="modal-bg lightbox-bg">
+    <div class="lightbox-modal">
+      <div class="lightbox-head">
+        <h4 id="lightbox-title">Rasm</h4>
+        <button type="button" class="modal-close" id="lightbox-close-btn">✕</button>
+      </div>
+      <img id="lightbox-img" class="lightbox-img" src="" alt="">
+    </div>
+  </div>
+
+  <script src="storage.js"></script>
+  <script src="tree.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
