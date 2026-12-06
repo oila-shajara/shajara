@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const CARD_W = 252;
+  const CARD_W = 262;
   const CARD_H = 88;
   const SPOUSE_GAP = 46;
   const X_GAP = 48;

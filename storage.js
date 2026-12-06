@@ -168,7 +168,7 @@
       return {
         age,
         deceased: true,
-        shortLabel: `${age} yoshda vafot`,
+        shortLabel: `${age} yoshda vafot etgan`,
         fullLabel: `${age} yoshda vafot etgan`
       };
     }

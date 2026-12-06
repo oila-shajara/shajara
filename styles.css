@@ -542,8 +542,9 @@ input:focus, select:focus, textarea:focus {
 /* ---------- Tree Member Cards ---------- */
 .node-card {
   position: absolute;
-  width: 252px;
-  height: 88px;
+  width: 262px;
+  min-height: 94px;
+  height: auto;
   background: var(--surface);
   border: 1.5px solid #D3DDD7;
   border-left: 5px solid var(--forest-900);
@@ -642,9 +643,9 @@ input:focus, select:focus, textarea:focus {
 
 .node-meta {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   margin-top: 5px;
   font-size: 11px;
   color: var(--ink-muted);
