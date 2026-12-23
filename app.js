@@ -502,6 +502,7 @@
       renderTree();
       resetView();
       saveCurrentListViewState();
+      updateHistoryButtons();
     } finally {
       setButtonBusy('login-btn', false);
     }
@@ -3844,7 +3845,7 @@
       canvas.classList.add('smooth');
       setTimeout(() => canvas.classList.remove('smooth'), 380);
     }
-    canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    canvas.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
     const zl = $('zoom-level');
     if (zl) zl.textContent = Math.max(1, Math.round(scale * 100)) + '%';
     saveCurrentListViewState();

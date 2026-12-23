@@ -836,6 +836,8 @@ input:focus, select:focus, textarea:focus {
   flex: 1;
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  contain: layout paint;
   cursor: grab;
   background-color: #0C3338;
   background-image:
@@ -855,6 +857,9 @@ input:focus, select:focus, textarea:focus {
   top: 0;
   left: 0;
   transform-origin: 0 0;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 #canvas.smooth { transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -2342,11 +2347,31 @@ button.is-busy {
 }
 
 @media (max-width: 640px) {
-  .history-controls { bottom: 62px; left: 14px; padding: 4px 6px; }
+  .zoom-controls {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    right: 12px;
+  }
+  .history-controls {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    padding: 4px 7px;
+    z-index: 35;
+  }
   .history-btn { padding: 5px 8px; font-size: 12px; }
 }
 
 @media (max-width: 920px) and (orientation: landscape) {
   .history-controls { bottom: 10px; left: 10px; padding: 3px 6px; }
   .history-btn { padding: 4px 7px; font-size: 11.5px; }
+}
+
+/* ---------- Mobile Pan/Zoom Anti-Ghosting ---------- */
+@media (hover: none), (max-width: 920px) {
+  .node-card {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .viewport {
+    overscroll-behavior: none;
+  }
 }
