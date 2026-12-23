@@ -265,7 +265,7 @@ input:focus, select:focus, textarea:focus {
 .login-hero-backdrop {
   position: fixed;
   inset: 0;
-  background-image: url('assets/login-family.webp');
+  background-color: #1A231E;
   background-size: cover;
   background-position: center 22%;
   background-repeat: no-repeat;
@@ -790,6 +790,7 @@ input:focus, select:focus, textarea:focus {
   color: #FFFFFF;
 }
 
+.tab-rename,
 .tab-dup,
 .tab-del {
   font-size: 11px;
@@ -801,6 +802,12 @@ input:focus, select:focus, textarea:focus {
   justify-content: center;
   opacity: 0.78;
   transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.tab-rename:hover {
+  background: var(--fs-teal-700, #166068);
+  color: #FFFFFF;
+  opacity: 1;
 }
 
 .tab-dup:hover {
@@ -2272,4 +2279,74 @@ button.is-busy {
   .tabs-bar { padding: 5px 12px; }
   .zoom-controls { bottom: 10px; right: 10px; padding: 3px; }
   .zoom-controls button { width: 28px; height: 28px; font-size: 15px; }
+}
+
+/* ---------- Undo / Redo History Controls ---------- */
+.history-controls {
+  position: absolute;
+  bottom: 22px;
+  left: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 5px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow-md);
+  z-index: 25;
+}
+
+.history-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.history-btn:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--fs-teal-900);
+}
+
+.history-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.history-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(12, 54, 59, 0.1);
+  color: var(--fs-teal-900);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.history-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin: 0 2px;
+}
+
+@media (max-width: 640px) {
+  .history-controls { bottom: 62px; left: 14px; padding: 4px 6px; }
+  .history-btn { padding: 5px 8px; font-size: 12px; }
+}
+
+@media (max-width: 920px) and (orientation: landscape) {
+  .history-controls { bottom: 10px; left: 10px; padding: 3px 6px; }
+  .history-btn { padding: 4px 7px; font-size: 11.5px; }
 }

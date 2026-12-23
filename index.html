@@ -126,6 +126,14 @@
           <button type="button" id="first-add-btn" class="btn-success" style="padding:11px 20px; font-size:14px;">+ Birinchi a'zoni qo'shish</button>
         </div>
 
+        <div id="history-controls" class="history-controls" style="display:none;">
+          <button type="button" id="undo-btn" class="history-btn" title="Oxirgi amalni orqaga qaytarish (Ctrl+Z)" disabled>↩ Orqaga</button>
+          <span id="undo-count" class="history-count">0</span>
+          <span class="history-sep"></span>
+          <button type="button" id="redo-btn" class="history-btn" title="Qaytarilgan amalni oldinga o'tkazish (Ctrl+Y)" disabled>↪ Oldinga</button>
+          <span id="redo-count" class="history-count">0</span>
+        </div>
+
         <div class="zoom-controls">
           <button type="button" id="zoom-out-btn" title="Uzoqlashtirish">−</button>
           <span id="zoom-level" class="zoom-level">100%</span>
@@ -412,6 +420,23 @@
 
       <div class="modal-footer">
         <button type="button" id="res-link-confirm-btn" class="btn-success">📌 Bog'lash</button>
+        <button type="button" class="btn-soft" data-close-modal>Bekor qilish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename List Modal (Admin & User Admin) -->
+  <div id="rename-list-modal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>✏️ Shajara listi nomini o'zgartirish</h3>
+        <button type="button" class="modal-close" data-close-modal>✕</button>
+      </div>
+      <input type="hidden" id="rename-list-id">
+      <label class="field-label" for="rename-list-name">Yangi list nomi</label>
+      <input type="text" id="rename-list-name" placeholder="Shajara listi nomini kiriting">
+      <div class="modal-footer">
+        <button type="button" id="rename-list-confirm-btn" class="btn-success">Saqlash</button>
         <button type="button" class="btn-soft" data-close-modal>Bekor qilish</button>
       </div>
     </div>

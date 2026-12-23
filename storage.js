@@ -11,6 +11,7 @@
   const SHEETS_CELL_LIMIT = 10000000; // 10,000,000 cells per Google Spreadsheet
   const LOCAL_DB_KEY = 'oilaviy_shajara_v6_db';
   const SESSION_CACHE_PREFIX = 'shajara_list_cache_v1_';
+  const LOGIN_BG_CACHE_KEY = 'shajara_login_bg_v1';
   const LEGACY_KEYS = [
     'oilaviy_shajara_v5_db',
     'oilaviy_shajara_v4_db',
@@ -1272,6 +1273,64 @@
       return { ...scopedPack(db, caller), id };
     }
 
+    if (action === 'renameList') {
+      const targetList = String(payload.listId || '').trim();
+      const nomi = String(payload.nomi || '').trim();
+      if (callerRole === 'user' || (callerRole === 'user_admin' && !callerListSet.has(targetList))) {
+        return { success: false, message: "Bu list nomini o'zgartirish huquqingiz yo'q" };
+      }
+      if (!targetList || !nomi) {
+        return { success: false, message: 'List nomi kiritilmadi' };
+      }
+      const target = db.lists.find(l => String(l.id) === targetList);
+      if (!target) {
+        return { success: false, message: 'List topilmadi' };
+      }
+      const oldName = String(target.nomi || '');
+      target.nomi = nomi;
+      appendAuditLogsToDb(db, payload, {
+        login: caller.login,
+        role: callerRole,
+        list_id: targetList,
+        list_name: nomi,
+        action_type: 'list',
+        target_name: nomi,
+        details: `List nomi "${oldName}" dan "${nomi}" ga o'zgartirildi`
+      });
+      saveLocalDb(db);
+      return scopedPack(db, caller);
+    }
+
+    if (action === 'restoreListSnapshot') {
+      const targetList = String(payload.listId || '').trim();
+      if (callerRole === 'user' || (callerRole === 'user_admin' && !callerListSet.has(targetList))) {
+        return { success: false, message: "Bu listni tahrirlash huquqingiz yo'q" };
+      }
+      const otherMembers = db.members.filter(m => String(m.list_id) !== targetList);
+      const otherMarriages = db.marriages.filter(mr => String(mr.list_id) !== targetList);
+      const nextMembers = (Array.isArray(payload.members) ? payload.members : []).map(m => ({
+        ...clone(m),
+        list_id: targetList
+      }));
+      const nextMarriages = (Array.isArray(payload.marriages) ? payload.marriages : []).map(mr => ({
+        ...clone(mr),
+        list_id: targetList
+      }));
+      db.members = [...otherMembers, ...nextMembers];
+      db.marriages = [...otherMarriages, ...nextMarriages];
+      appendAuditLogsToDb(db, payload, {
+        login: caller.login,
+        role: callerRole,
+        list_id: targetList,
+        list_name: getListTitleFromDb(db, targetList),
+        action_type: 'edit',
+        target_name: getListTitleFromDb(db, targetList),
+        details: String((payload.auditEntry && payload.auditEntry.details) || "Shajara holati tarixdan tiklandi")
+      });
+      saveLocalDb(db);
+      return scopedPack(db, caller);
+    }
+
     if (action === 'duplicateList') {
       if (callerRole !== 'admin') return { success: false, message: "Faqat Admin listni dublikat qila oladi" };
       const sourceListId = String(payload.sourceListId || '').trim();
@@ -2136,6 +2195,38 @@
     }
   }
 
+  function getCachedLoginBg() {
+    try {
+      const cached = global.localStorage.getItem(LOGIN_BG_CACHE_KEY) || '';
+      return isSafePhotoUrl(cached) ? cached : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function setCachedLoginBg(dataUrl) {
+    if (!isSafePhotoUrl(dataUrl)) return;
+    try {
+      global.localStorage.setItem(LOGIN_BG_CACHE_KEY, dataUrl);
+    } catch (_) {}
+  }
+
+  async function loadLoginBg(forceRefresh) {
+    if (!forceRefresh) {
+      const cached = getCachedLoginBg();
+      if (cached) return cached;
+    }
+    if (STORAGE_MODE !== 'server') return '';
+    try {
+      const res = await postJson({ action: 'getLoginBg', key: 'login_bg' });
+      if (res && res.success && isSafePhotoUrl(res.dataUrl)) {
+        setCachedLoginBg(res.dataUrl);
+        return res.dataUrl;
+      }
+    } catch (_) {}
+    return '';
+  }
+
   function getQuickLoginAccounts() {
     if (STORAGE_MODE !== 'local') return [];
     const db = loadLocalDb();
@@ -2204,6 +2295,8 @@
     setCachedList,
     invalidateCachedList,
     clearCache,
+    getCachedLoginBg,
+    loadLoginBg,
     api,
     localApi,
     getQuickLoginAccounts,

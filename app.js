@@ -25,6 +25,128 @@
   let isSyncing = false;
   let viewportSyncRaf = null;
   const listViewStates = new Map();
+  const MAX_HISTORY_STEPS = 5;
+  const historyByList = new Map();
+
+  function getListHistory(listId) {
+    const lid = String(listId || activeListId || '');
+    if (!lid) return { undo: [], redo: [] };
+    if (!historyByList.has(lid)) {
+      historyByList.set(lid, { undo: [], redo: [] });
+    }
+    return historyByList.get(lid);
+  }
+
+  function captureListSnapshot(listId, label) {
+    const lid = String(listId || activeListId || '');
+    if (!lid) return null;
+    return {
+      listId: lid,
+      label: String(label || "o'zgarish"),
+      members: cloneData(members.filter(m => String(m.list_id) === lid)),
+      marriages: cloneData(marriages.filter(mr => String(mr.list_id) === lid))
+    };
+  }
+
+  function commitHistorySnapshot(snap) {
+    if (!snap || !snap.listId || !canEditTree()) return;
+    const h = getListHistory(snap.listId);
+    h.undo.push(snap);
+    if (h.undo.length > MAX_HISTORY_STEPS) {
+      h.undo.splice(0, h.undo.length - MAX_HISTORY_STEPS);
+    }
+    h.redo = [];
+    updateHistoryButtons();
+  }
+
+  function updateHistoryButtons() {
+    const wrap = $('history-controls');
+    const undoBtn = $('undo-btn');
+    const redoBtn = $('redo-btn');
+    const undoCnt = $('undo-count');
+    const redoCnt = $('redo-count');
+    if (!wrap || !undoBtn || !redoBtn) return;
+
+    const show = Boolean(canEditTree() && activeListId && activeMainView === 'tree');
+    wrap.style.display = show ? 'inline-flex' : 'none';
+    if (!show) return;
+
+    const h = getListHistory(activeListId);
+    undoBtn.disabled = isSyncing || h.undo.length === 0;
+    redoBtn.disabled = isSyncing || h.redo.length === 0;
+    if (undoCnt) undoCnt.textContent = String(h.undo.length);
+    if (redoCnt) redoCnt.textContent = String(h.redo.length);
+  }
+
+  async function applyHistoryStep(direction) {
+    if (!canEditTree() || !activeListId || isSyncing) return;
+    const h = getListHistory(activeListId);
+    const fromStack = direction === 'undo' ? h.undo : h.redo;
+    const toStack = direction === 'undo' ? h.redo : h.undo;
+    if (!fromStack.length) return;
+
+    const currentSnap = captureListSnapshot(activeListId, direction === 'undo' ? 'Oldingi holat' : 'Keyingi holat');
+    const targetSnap = fromStack.pop();
+    const prevMembers = cloneData(members);
+    const prevMarriages = cloneData(marriages);
+
+    const lid = String(activeListId);
+    members = [...members.filter(m => String(m.list_id) !== lid), ...cloneData(targetSnap.members)];
+    marriages = [...marriages.filter(mr => String(mr.list_id) !== lid), ...cloneData(targetSnap.marriages)];
+
+    if (currentSnap) {
+      toStack.push(currentSnap);
+      if (toStack.length > MAX_HISTORY_STEPS) {
+        toStack.splice(0, toStack.length - MAX_HISTORY_STEPS);
+      }
+    }
+
+    const actionWord = direction === 'undo' ? "orqaga qaytarildi" : "oldinga o'tkazildi";
+    const auditEntry = pushOptimisticAudit({
+      list_id: lid,
+      action_type: 'edit',
+      target_name: targetSnap.label || lid,
+      details: `Oxirgi amal ${actionWord}`
+    });
+
+    closeModals();
+    renderTabs();
+    renderTree();
+    updateHistoryButtons();
+    showToast(direction === 'undo' ? "↩ Amal orqaga qaytarildi" : "↪ Amal oldinga o'tkazildi");
+
+    isSyncing = true;
+    updateHistoryButtons();
+    try {
+      const res = await Store.api(
+        {
+          action: 'restoreListSnapshot',
+          ...auth,
+          listId: lid,
+          members: targetSnap.members,
+          marriages: targetSnap.marriages,
+          auditEntry
+        },
+        on => setLoading(on, direction === 'undo' ? "Orqaga qaytarilmoqda..." : "Oldinga o'tkazilmoqda...")
+      );
+      if (!res || !res.success) {
+        fromStack.push(targetSnap);
+        if (currentSnap) toStack.pop();
+        members = prevMembers;
+        marriages = prevMarriages;
+        renderTabs();
+        renderTree();
+        global.alert((res && res.message) || "Amalni tiklashda xatolik");
+        return;
+      }
+      applyData(res);
+      renderTabs();
+      renderTree();
+    } finally {
+      isSyncing = false;
+      updateHistoryButtons();
+    }
+  }
 
   let scale = 1;
   let panX = 40;
@@ -354,6 +476,7 @@
       auditActionFilter = 'all';
       auditListFilter = 'all';
       listViewStates.clear();
+    historyByList.clear();
       applyData(res);
 
       const visible = getVisibleLists();
@@ -431,6 +554,7 @@
     } else {
       scheduleViewportSync();
     }
+    updateHistoryButtons();
   }
 
   async function ensureListLoaded(listId) {
@@ -966,6 +1090,18 @@
       countSpan.textContent = String(count);
       div.appendChild(countSpan);
 
+      if (canEditTree()) {
+        const renBtn = document.createElement('span');
+        renBtn.className = 'tab-rename';
+        renBtn.title = "List nomini o'zgartirish";
+        renBtn.textContent = '✏️';
+        renBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          openRenameListModal(l.id);
+        });
+        div.appendChild(renBtn);
+      }
+
       if (isSuperAdmin()) {
         const dupBtn = document.createElement('span');
         dupBtn.className = 'tab-dup';
@@ -1001,6 +1137,60 @@
       btn.textContent = '+ Yangi list';
       btn.addEventListener('click', () => addNewList(btn));
       bar.appendChild(btn);
+    }
+    updateHistoryButtons();
+  }
+
+  function openRenameListModal(listId) {
+    if (!canEditTree()) return;
+    const target = lists.find(l => String(l.id) === String(listId));
+    if (!target) return;
+    $('rename-list-id').value = String(target.id);
+    $('rename-list-name').value = String(target.nomi || '');
+    $('rename-list-modal').style.display = 'flex';
+    setTimeout(() => {
+      const inp = $('rename-list-name');
+      if (inp) { inp.focus(); inp.select(); }
+    }, 30);
+  }
+
+  async function confirmRenameList() {
+    if (!canEditTree() || $('rename-list-confirm-btn').disabled) return;
+    const listId = $('rename-list-id').value;
+    const nomi = $('rename-list-name').value.trim();
+    if (!listId || !nomi) {
+      global.alert('Yangi list nomini kiriting!');
+      return;
+    }
+    const target = lists.find(l => String(l.id) === String(listId));
+    const oldName = target ? String(target.nomi || '') : listId;
+    if (oldName === nomi) {
+      closeModals();
+      return;
+    }
+    const auditEntry = pushOptimisticAudit({
+      list_id: listId,
+      list_name: nomi,
+      action_type: 'list',
+      target_name: nomi,
+      details: `List nomi "${oldName}" dan "${nomi}" ga o'zgartirildi`
+    });
+    setButtonBusy('rename-list-confirm-btn', true, 'Saqlanmoqda...');
+    try {
+      const res = await Store.api(
+        { action: 'renameList', ...auth, listId, nomi, auditEntry },
+        on => setLoading(on, "List nomi o'zgartirilmoqda...")
+      );
+      if (!res || !res.success) {
+        global.alert((res && res.message) || "List nomini o'zgartirishda xatolik");
+        return;
+      }
+      closeModals();
+      applyData(res);
+      renderTabs();
+      showToast("List nomi yangilandi");
+    } finally {
+      setButtonBusy('rename-list-confirm-btn', false);
     }
   }
 
@@ -1864,6 +2054,7 @@
       details: `Rezervdagi a'zo ${targetMember.ism}ga ${relLabel} sifatida bog'landi`
     });
 
+    const histSnap = captureListSnapshot(activeListId, `Rezerv bog'landi: ${reservedMember.ism}`);
     setButtonBusy('res-link-confirm-btn', true, "Bog'lanmoqda...");
     try {
       const linkGroup = Boolean(
@@ -1889,6 +2080,7 @@
         global.alert((res && res.message) || "Rezervdagi a'zoni bog'lashda xatolik");
         return;
       }
+      commitHistorySnapshot(histSnap);
       closeModals();
       applyData(res);
       renderTabs();
@@ -2704,6 +2896,7 @@
 
     const prevMembers = cloneData(members);
     const prevMarriages = cloneData(marriages);
+    const histSnap = captureListSnapshot(activeListId, `A'zo o'chirildi: ${(target && target.ism) || id}`);
 
     const delId = String(id);
     const deletedName = (target && target.ism) || delId;
@@ -2776,12 +2969,14 @@
         global.alert(res.message || "O'chirishda xatolik");
         return;
       }
+      commitHistorySnapshot(histSnap);
       applyData(res);
       renderTabs();
       renderTree();
     } finally {
       isSyncing = false;
       setButtonBusy('m-del-btn', false);
+      updateHistoryButtons();
     }
   }
 
@@ -3767,6 +3962,10 @@
     $('res-link-confirm-btn').addEventListener('click', confirmLinkReservedMember);
 
     $('lightbox-close-btn').addEventListener('click', closeLightbox);
+    if ($('undo-btn')) $('undo-btn').addEventListener('click', () => applyHistoryStep('undo'));
+    if ($('redo-btn')) $('redo-btn').addEventListener('click', () => applyHistoryStep('redo'));
+    if ($('rename-list-confirm-btn')) $('rename-list-confirm-btn').addEventListener('click', confirmRenameList);
+    if ($('rename-list-name')) $('rename-list-name').addEventListener('keydown', e => { if (e.key === 'Enter') confirmRenameList(); });
     $('dup-list-confirm-btn').addEventListener('click', confirmDuplicateList);
     $('dup-list-name').addEventListener('keydown', e => { if (e.key === 'Enter') confirmDuplicateList(); });
     $('del-list-confirm-btn').addEventListener('click', confirmDeleteList);
@@ -3794,7 +3993,7 @@
 
     const vp = $('viewport');
     vp.addEventListener('mousedown', e => {
-      if (e.button !== 0 || e.target.closest('.zoom-controls, .empty-state, .sib-order-controls, .plus-btn, .align-banner')) return;
+      if (e.button !== 0 || e.target.closest('.zoom-controls, .history-controls, .empty-state, .sib-order-controls, .plus-btn, .align-banner')) return;
       isDragging = true;
       dragMoved = false;
       pointerDownOnBg = !e.target.closest('.node-card');
@@ -3830,7 +4029,7 @@
     }, { passive: false });
 
     vp.addEventListener('touchstart', e => {
-      if (e.target.closest('.zoom-controls, .empty-state, .sib-order-controls, .plus-btn, .align-banner')) return;
+      if (e.target.closest('.zoom-controls, .history-controls, .empty-state, .sib-order-controls, .plus-btn, .align-banner')) return;
       if (e.touches.length === 1) {
         isDragging = true;
         dragMoved = false;
@@ -3904,6 +4103,21 @@
     });
 
     document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+      if (!isTyping && canEditTree() && activeMainView === 'tree' && (e.ctrlKey || e.metaKey)) {
+        const key = String(e.key || '').toLowerCase();
+        if (key === 'z' && !e.shiftKey) {
+          e.preventDefault();
+          applyHistoryStep('undo');
+          return;
+        }
+        if (key === 'y' || (key === 'z' && e.shiftKey)) {
+          e.preventDefault();
+          applyHistoryStep('redo');
+          return;
+        }
+      }
       if (e.key === 'Escape') {
         if ($('photo-lightbox-modal').style.display === 'flex') closeLightbox();
         else closeModals();
@@ -3911,7 +4125,23 @@
     });
   }
 
+  async function applyLoginBackdrop() {
+    const el = document.querySelector('.login-hero-backdrop');
+    if (!el || !Store || typeof Store.loadLoginBg !== 'function') return;
+    const cached = typeof Store.getCachedLoginBg === 'function' ? Store.getCachedLoginBg() : '';
+    if (cached) {
+      el.style.backgroundImage = `url("${cached}")`;
+    }
+    try {
+      const dataUrl = await Store.loadLoginBg(false);
+      if (dataUrl && dataUrl !== cached) {
+        el.style.backgroundImage = `url("${dataUrl}")`;
+      }
+    } catch (_) {}
+  }
+
   function init() {
+    applyLoginBackdrop();
     renderQuickLogins();
     bindEvents();
   }
