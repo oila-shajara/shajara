@@ -11,74 +11,203 @@
   <div id="loader" class="loader">Yuklanmoqda...</div>
   <div id="toast" class="toast"></div>
 
-  <!-- Login Screen -->
+  <!-- Warm Editorial Full-Bleed Family Login Screen -->
   <div id="login-screen">
-    <div class="login-card">
-      <div class="login-emblem">🌳</div>
-      <h1>Oilaviy Shajara</h1>
-      <div class="login-sub">Avlodlar rishtasini raqamli boshqarish tizimi</div>
+    <div class="login-hero-backdrop" aria-hidden="true"></div>
+    <div class="login-hero-overlay" aria-hidden="true"></div>
 
-      <label class="field-label" for="l-user">Login</label>
-      <input type="text" id="l-user" placeholder="Loginni kiriting" autocomplete="username">
+    <main class="login-stage">
+      <!-- Top Editorial Heritage Brand Header -->
+      <header class="login-hero-brand">
+        <div class="hero-brand-pill">
+          <span class="hero-brand-dot"></span>
+          <span>RAQAMLI SULOLA VA AVLODLAR XRONIKASI</span>
+        </div>
+        <h1 class="hero-brand-title">Oilaviy Shajara</h1>
+        <p class="hero-brand-tagline">
+          Ajdodlar xotirasi, oila rishtalari va kelajak avlodlar tarixini bir joyda asrang
+        </p>
+      </header>
 
-      <label class="field-label" for="l-pass">Parol</label>
-      <div class="pass-wrap">
-        <input type="password" id="l-pass" placeholder="Parolni kiriting" autocomplete="current-password">
-        <button type="button" id="pass-toggle-btn" class="pass-toggle" title="Parolni ko'rish">👁️</button>
-      </div>
+      <!-- Warm Translucent Glass Login Card -->
+      <section class="login-glass-card" aria-labelledby="login-heading">
+        <div class="login-glass-accent"></div>
 
-      <button type="button" id="login-btn" class="btn-primary" style="width:100%; padding:11px;">Kirish</button>
-      <p id="l-err" class="login-err"></p>
+        <div class="login-form-head">
+          <div class="login-head-row">
+            <span class="login-crest-badge" aria-hidden="true">🌳</span>
+            <div>
+              <h2 id="login-heading">Tizimga kirish</h2>
+              <p>Shajara daraxtini ko‘rish yoki boshqarish uchun kirish ma’lumotlaringizni kiriting</p>
+            </div>
+          </div>
+        </div>
 
-      <details id="demo-box" class="demo-box">
-        <summary>Test akkauntlar bilan tezkor kirish ▾</summary>
-        <div id="demo-roles" class="demo-roles"></div>
-      </details>
-    </div>
+        <label class="field-label" for="l-user">Login</label>
+        <div class="input-icon-wrap">
+          <span class="input-leading-icon" aria-hidden="true">👤</span>
+          <input type="text" id="l-user" placeholder="Loginni kiriting" autocomplete="username">
+        </div>
+
+        <label class="field-label" for="l-pass">Parol</label>
+        <div class="pass-wrap input-icon-wrap">
+          <span class="input-leading-icon" aria-hidden="true">🔒</span>
+          <input type="password" id="l-pass" placeholder="Parolni kiriting" autocomplete="current-password">
+          <button type="button" id="pass-toggle-btn" class="pass-toggle" title="Parolni ko'rish" aria-label="Parolni ko'rish">👁️</button>
+        </div>
+
+        <button type="button" id="login-btn" class="btn-primary login-submit-btn">Tizimga kirish</button>
+        <p id="l-err" class="login-err" role="alert"></p>
+
+        <details id="demo-box" class="demo-box">
+          <summary>Test akkauntlar bilan tezkor kirish ▾</summary>
+          <div id="demo-roles" class="demo-roles"></div>
+        </details>
+      </section>
+
+      <footer class="login-hero-footer">
+        <span>📜 Sulolalar arxivi</span>
+        <span>•</span>
+        <span>💍 Oila va nikoh rishtalari</span>
+        <span>•</span>
+        <span>📄 Albom PDF eksport</span>
+      </footer>
+    </main>
   </div>
 
   <!-- Main Workspace -->
   <div id="app-screen">
-    <header class="topbar">
+    <header class="topbar" id="topbar">
       <div class="brand-group">
         <div class="brand-title">🌳 Oilaviy Shajara</div>
         <span id="role-text" class="pill-badge role-pill"></span>
         <span id="storage-badge" class="pill-badge mode-pill">Lokal test</span>
       </div>
 
-      <div class="search-box">
+      <!-- View Switcher for user_admin and admin -->
+      <div id="view-switcher" class="view-switcher" style="display:none;">
+        <button type="button" id="view-tree-btn" class="view-tab-btn active">🌳 Shajara</button>
+        <button type="button" id="view-dash-btn" class="view-tab-btn">📊 Dashboard</button>
+      </div>
+
+      <div class="search-box" id="topbar-search-box">
         <input type="text" id="search-input" placeholder="🔍 Ism bo'yicha qidirish...">
         <div id="search-results" class="search-results"></div>
       </div>
 
       <div class="topbar-actions">
-        <button type="button" id="pdf-export-btn" class="btn-ghost" title="Joriy shajara listini PDF shaklida yuklab olish">📄 PDF yuklash</button>
+        <button type="button" id="pdf-export-btn" class="btn-ghost" title="Joriy shajara listini albom PDF shaklida yuklab olish">📄 PDF yuklash</button>
+        <button type="button" id="fullscreen-btn" class="btn-ghost" title="To'liq ekran rejimiga o'tish">⛶ To'liq ekran</button>
+        <button type="button" id="header-collapse-btn" class="btn-ghost" title="Tepadagi panelni yig'ish">▲ Yig‘ish</button>
         <button type="button" id="settings-btn" class="btn-ghost" style="display:none;">⚙️ Foydalanuvchilar</button>
         <button type="button" id="logout-btn" class="btn-danger">Chiqish</button>
       </div>
     </header>
 
-    <nav class="tabs-bar" id="tabs-bar"></nav>
+    <!-- Tree Workspace View -->
+    <div id="tree-view" class="workspace-pane">
+      <nav class="tabs-bar" id="tabs-bar"></nav>
 
-    <main class="viewport" id="viewport">
-      <div id="canvas">
-        <svg id="lines-svg"></svg>
-        <div id="nodes-layer"></div>
-      </div>
+      <main class="viewport" id="viewport">
+        <div id="canvas">
+          <svg id="lines-svg"></svg>
+          <div id="nodes-layer"></div>
+        </div>
 
-      <div id="empty-state" class="empty-state" style="display:none;">
-        <h3>Bu listda hali hech kim yo'q</h3>
-        <p></p>
-        <button type="button" id="first-add-btn" class="btn-success" style="padding:11px 20px; font-size:14px;">+ Birinchi a'zoni qo'shish</button>
-      </div>
+        <!-- Vertical Ancestor Alignment Status Pill -->
+        <div id="align-banner" class="align-banner" style="display:none;">
+          <span>📐 Vertikal ajdodlar chizig‘i: <strong id="align-target-name"></strong></span>
+          <button type="button" id="align-reset-btn" class="align-reset-btn" title="Asl ko'rinishga qaytarish">✕ Asl holatga</button>
+        </div>
 
-      <div class="zoom-controls">
-        <button type="button" id="zoom-out-btn" title="Uzoqlashtirish">−</button>
-        <span id="zoom-level" class="zoom-level">100%</span>
-        <button type="button" id="zoom-in-btn" title="Yaqinlashtirish">+</button>
-        <button type="button" id="zoom-reset-btn" class="zoom-reset-btn" title="Daraxtga moslash">Markaz</button>
+        <div id="empty-state" class="empty-state" style="display:none;">
+          <h3>Bu listda hali hech kim yo'q</h3>
+          <p></p>
+          <button type="button" id="first-add-btn" class="btn-success" style="padding:11px 20px; font-size:14px;">+ Birinchi a'zoni qo'shish</button>
+        </div>
+
+        <div class="zoom-controls">
+          <button type="button" id="zoom-out-btn" title="Uzoqlashtirish">−</button>
+          <span id="zoom-level" class="zoom-level">100%</span>
+          <button type="button" id="zoom-in-btn" title="Yaqinlashtirish">+</button>
+          <button type="button" id="zoom-reset-btn" class="zoom-reset-btn" title="Daraxtga moslash">Markaz</button>
+        </div>
+      </main>
+    </div>
+
+    <!-- Analytics & Audit Log Dashboard View (user_admin & admin) -->
+    <section id="dashboard-view" class="dashboard-view" style="display:none;">
+      <div class="dash-container">
+        <div class="dash-header">
+          <div>
+            <h2 id="dash-title">Boshqaruv va Statistika Paneli</h2>
+            <p id="dash-subtitle">Biriktirilgan shajara listlari bo‘yicha umumiy tahlil va o‘zgarishlar jurnali</p>
+          </div>
+          <div class="dash-header-actions">
+            <button type="button" id="dash-refresh-btn" class="btn-soft">🔄 Yangilash</button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div id="dash-kpi-grid" class="dash-kpi-grid"></div>
+
+        <!-- Middle Analytics Grid: Lists Breakdown & Memory Monitoring -->
+        <div class="dash-mid-grid">
+          <div class="dash-panel">
+            <div class="dash-panel-head">
+              <h3>📋 Shajara listlari va Jinslar nisbati</h3>
+              <span id="dash-gender-summary" class="dash-pill"></span>
+            </div>
+            <div id="dash-gender-bar" class="gender-ratio-wrap"></div>
+            <div id="dash-lists-breakdown" class="lists-breakdown"></div>
+          </div>
+
+          <div class="dash-panel" id="dash-storage-panel">
+            <div class="dash-panel-head">
+              <h3 id="dash-storage-title">💾 Xotira va Baza hajmi (MB)</h3>
+              <span id="dash-storage-mode-badge" class="dash-pill"></span>
+            </div>
+            <div id="dash-storage-body" class="storage-body"></div>
+          </div>
+        </div>
+
+        <!-- Audit Log Table (Last 50 Actions) -->
+        <div class="dash-panel">
+          <div class="dash-panel-head audit-head">
+            <div>
+              <h3>🕒 Oxirgi 50 ta o‘zgarishlar jurnali (Audit Log)</h3>
+              <p class="dash-panel-sub">Qo‘shilgan, tahrirlangan va o‘chirilgan a’zolar tarixi</p>
+            </div>
+            <div class="audit-controls">
+              <select id="audit-list-filter" class="audit-select" style="display:none;"></select>
+              <div id="audit-filter-pills" class="audit-filter-pills">
+                <button type="button" class="audit-filter-btn active" data-filter="all">Barchasi</button>
+                <button type="button" class="audit-filter-btn" data-filter="add">Qo‘shish</button>
+                <button type="button" class="audit-filter-btn" data-filter="edit">Tahrirlash</button>
+                <button type="button" class="audit-filter-btn" data-filter="delete">O‘chirish</button>
+                <button type="button" class="audit-filter-btn" data-filter="other">Nikoh / Tartib</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Vaqt</th>
+                  <th>Foydalanuvchi</th>
+                  <th>Shajara listi</th>
+                  <th>Amal</th>
+                  <th>A’zo / Obyekt</th>
+                  <th>Tafsilot</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
-    </main>
+    </section>
   </div>
 
   <!-- 4-Direction Quick Choice Modal -->
@@ -94,6 +223,12 @@
 
       <div id="choice-grid" class="choice-grid"></div>
 
+      <div id="existing-child-box" class="link-box" style="display:none;">
+        <label class="field-label">Mavjud yoki rezervdagi a'zoni farzand qilib bog'lash:</label>
+        <select id="existing-child-select"></select>
+        <button type="button" id="link-child-btn" class="btn-success" style="width:100%;">Farzand qilib bog'lash</button>
+      </div>
+
       <div id="existing-spouse-box" class="link-box" style="display:none;">
         <label class="field-label">Mavjud a'zo bilan er-xotin qilib bog'lash:</label>
         <select id="existing-spouse-select"></select>
@@ -101,7 +236,7 @@
       </div>
 
       <div id="existing-sibling-box" class="link-box" style="display:none;">
-        <label class="field-label">Mavjud a'zoni aka-uka / opa-singil qilib bog'lash:</label>
+        <label class="field-label">Mavjud yoki rezervdagi a'zoni aka-uka / opa-singil qilib bog'lash:</label>
         <select id="existing-sibling-select"></select>
         <button type="button" id="link-sibling-btn" class="btn-success" style="width:100%;">Tug'ishgan qilib bog'lash</button>
       </div>
@@ -126,8 +261,21 @@
         <input type="hidden" id="m-id">
         <input type="hidden" id="m-jins" value="erkak">
 
-        <label class="field-label" for="m-ism">Ism va familiya * (majburiy)</label>
-        <input type="text" id="m-ism" placeholder="Masalan: Sardor Karimov">
+        <div class="three-col">
+          <div>
+            <label class="field-label" for="m-familiya">Familiyasi</label>
+            <input type="text" id="m-familiya" placeholder="Karimov">
+          </div>
+          <div>
+            <label class="field-label" for="m-ism">Ismi</label>
+            <input type="text" id="m-ism" placeholder="Sardor">
+          </div>
+          <div>
+            <label class="field-label" for="m-otasining-ismi">Otasining ismi</label>
+            <input type="text" id="m-otasining-ismi" placeholder="Otabekovich">
+          </div>
+        </div>
+        <span class="hint">Kamida bitta maydon (Familiya, Ism yoki Otasining ismi) kiritilsa kifoya.</span>
 
         <label class="field-label">Jinsi</label>
         <div class="gender-toggle">
@@ -148,7 +296,7 @@
         <span class="hint">Nuqtasiz kiritsangiz ham (masalan: 10021991, 021991, 1991) avtomatik formatlanadi.</span>
         <div id="m-age-preview" class="age-preview"></div>
 
-        <label class="field-label">A'zo rasmi (ixtiyoriy, faqat fayldan, maks. 50 KB)</label>
+        <label class="field-label">A'zo rasmi (ixtiyoriy, faqat fayldan, maks. 32 KB)</label>
         <input type="hidden" id="m-rasm">
         <div class="photo-upload-box">
           <div id="m-rasm-thumb" class="photo-thumb"></div>
@@ -157,7 +305,7 @@
               <button type="button" id="m-rasm-btn" class="btn-soft">📷 Rasm tanlash</button>
               <button type="button" id="m-rasm-clear" class="btn-danger-soft" style="display:none;">🗑️ Rasmni o'chirish</button>
             </div>
-            <div id="m-rasm-info" class="photo-meta">Kompyuter yoki telefondan rasm tanlang (avtomatik ≤ 50 KB siqiladi).</div>
+            <div id="m-rasm-info" class="photo-meta">Kompyuter yoki telefondan rasm tanlang (avtomatik ≤ 32 KB siqiladi).</div>
           </div>
           <input type="file" id="m-rasm-file" accept="image/*" style="display:none;">
         </div>
@@ -176,6 +324,12 @@
 
         <label class="field-label" for="m-izoh">Izoh (ixtiyoriy)</label>
         <textarea id="m-izoh" rows="2" placeholder="Qo'shimcha ma'lumot..."></textarea>
+
+        <!-- Extra Member Actions (Clone Subtree for Admin, Link Reserved for Admin & User Admin) -->
+        <div id="m-extra-actions" class="member-extra-actions" style="display:none;">
+          <button type="button" id="m-link-reserved-btn" class="btn-amber-soft" style="display:none;">📌 Rezervdan boshqa a'zoga bog'lash</button>
+          <button type="button" id="m-clone-btn" class="btn-teal-soft" style="display:none;">📋 Avlodlari bilan nusxalash</button>
+        </div>
       </div>
 
       <div class="modal-footer" id="m-admin-btns">
@@ -186,6 +340,101 @@
 
       <div class="modal-footer" id="m-user-btns" style="display:none;">
         <button type="button" class="btn-soft" style="width:100%;" data-close-modal>Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clone Member + Descendants Modal (Admin Only) -->
+  <div id="clone-member-modal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📋 A'zoni avlodlari bilan nusxalash</h3>
+        <button type="button" class="modal-close" data-close-modal>✕</button>
+      </div>
+
+      <div class="info-banner-soft">
+        <div>Nusxalanayotgan bosh a'zo: <strong id="clone-source-name"></strong></div>
+        <small id="clone-source-stats"></small>
+      </div>
+
+      <input type="hidden" id="clone-source-id">
+
+      <label class="field-label" for="clone-target-list">1. Qaysi shajara listiga qo'shilsin?</label>
+      <select id="clone-target-list"></select>
+
+      <label class="field-label" for="clone-relation-type">2. Tanlangan a'zoga qanday bog'lansin?</label>
+      <select id="clone-relation-type">
+        <option value="child">Farzand sifatida</option>
+        <option value="sibling">Aka-uka / opa-singil sifatida</option>
+      </select>
+
+      <label class="field-label" for="clone-target-member">3. Qaysi a'zoga bog'lanadi?</label>
+      <select id="clone-target-member"></select>
+      <span id="clone-target-hint" class="hint">Nusxalangan bosh a'zo va barcha avlodlari (hamda nikoh rishtalari) yangi ID bilan ko'chiriladi.</span>
+
+      <div class="modal-footer">
+        <button type="button" id="clone-member-confirm-btn" class="btn-primary">📋 Nusxalash va bog'lash</button>
+        <button type="button" class="btn-soft" data-close-modal>Bekor qilish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Link Reserved Root Member Modal (Admin & User Admin) -->
+  <div id="link-reserved-modal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📌 Rezervdagi bosh a'zoni bog'lash</h3>
+        <button type="button" class="modal-close" data-close-modal>✕</button>
+      </div>
+
+      <div class="info-banner-soft">
+        <div>Rezervdagi a'zo: <strong id="res-link-source-name"></strong></div>
+        <small id="res-link-source-info"></small>
+      </div>
+
+      <input type="hidden" id="res-link-source-id">
+
+      <label class="field-label" for="res-link-type">1. Bog'lash turi</label>
+      <select id="res-link-type">
+        <option value="child">Farzand sifatida (o'g'il / qiz)</option>
+        <option value="sibling">Aka-uka / opa-singil sifatida</option>
+        <option value="parent">Ota-ona sifatida (ota / ona)</option>
+      </select>
+
+      <label class="field-label" for="res-link-target-member">2. Asosiy shajaradan qaysi a'zoga bog'lanadi?</label>
+      <select id="res-link-target-member"></select>
+      <span class="hint">Rezervdagi a'zo faqat asosiy shajaradagi a'zoga farzand, aka-uka / opa-singil yoki ota-ona sifatida ulanadi.</span>
+
+      <label id="res-link-group-wrap" class="check-row" style="display:none; margin-top:10px;">
+        <input type="checkbox" id="res-link-group-check" checked>
+        <span id="res-link-group-label">Rezervdagi barcha aka-uka / opa-singillarini ham birga bog'lash</span>
+      </label>
+
+      <div class="modal-footer">
+        <button type="button" id="res-link-confirm-btn" class="btn-success">📌 Bog'lash</button>
+        <button type="button" class="btn-soft" data-close-modal>Bekor qilish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Duplicate List Modal (Admin Only) -->
+  <div id="dup-list-modal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📋 Shajara listini to'liq dublikat qilish</h3>
+        <button type="button" class="modal-close" data-close-modal>✕</button>
+      </div>
+      <p style="font-size:13.5px; line-height:1.5; margin-top:0; color:var(--ink-muted);">
+        Manba list: <strong id="dup-list-source-name" style="color:var(--ink);"></strong>
+        (<span id="dup-list-stats"></span>).<br>
+        Barcha a'zolar, ota-ona va nikoh bog'lanishlari, tartib hamda ko'rinish/zoom sozlamalari yangi ID bilan chuqur nusxalanadi.
+      </p>
+      <input type="hidden" id="dup-list-id">
+      <label class="field-label" for="dup-list-name">Yangi shajara listi nomi</label>
+      <input type="text" id="dup-list-name" placeholder="Yangi list nomini kiriting">
+      <div class="modal-footer">
+        <button type="button" id="dup-list-confirm-btn" class="btn-primary">📋 Nusxalash va yaratish</button>
+        <button type="button" class="btn-soft" data-close-modal>Bekor qilish</button>
       </div>
     </div>
   </div>
